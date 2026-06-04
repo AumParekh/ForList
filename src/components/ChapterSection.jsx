@@ -56,6 +56,8 @@ export default function ChapterSection({
     ? chapter.los.map((lo, i) => ({ lo, i }))
     : visibleLOs;
 
+  const cleanChapterName = chapter.name.replace(/^Ch\.\s*\d+\s*[—-]\s*/, '');
+
   const statusColor = stats.done === chapter.los.length
     ? '#34d399'
     : stats.done > 0 ? '#fbbf24'
@@ -115,6 +117,7 @@ export default function ChapterSection({
                 lo={lo}
                 loIndex={i}
                 chapterId={chapter.id}
+                chapterName={cleanChapterName}
                 subjectColor={subjectColor}
                 progress={progress}
                 onToggle={onToggle}

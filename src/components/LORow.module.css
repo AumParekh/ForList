@@ -54,6 +54,37 @@
   padding: 0 2px;
 }
 
+/* ── Copy button ── */
+.copyBtn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-muted);
+  opacity: 0;
+  transition: all 0.12s;
+}
+
+.row:hover .copyBtn { opacity: 1; }
+
+.copyBtn:hover {
+  border-color: var(--border2);
+  color: var(--text);
+  background: var(--surface3);
+}
+
+.copyBtn.copied {
+  opacity: 1;
+  color: #34d399;
+  border-color: color-mix(in srgb, #34d399 55%, transparent);
+  background: color-mix(in srgb, #34d399 15%, transparent);
+}
+
 /* ── Method buttons ── */
 .methods {
   display: flex;
@@ -99,4 +130,9 @@
 @media (max-width: 640px) {
   .row { flex-direction: column; align-items: flex-start; }
   .methods { flex-wrap: wrap; }
+  .copyBtn { opacity: 1; }
+}
+
+@media (hover: none) {
+  .copyBtn { opacity: 1; }
 }
