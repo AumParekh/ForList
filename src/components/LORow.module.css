@@ -1,0 +1,100 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row:hover {
+  background: var(--surface);
+}
+
+.rowDone {
+  background: #10b98108;
+}
+
+.rowDone:hover {
+  background: #10b98112;
+}
+
+.rowPartial {
+  background: #3b82f605;
+}
+
+.loText {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.loNum {
+  font-size: 0.72rem;
+  font-weight: 700;
+  min-width: 18px;
+  flex-shrink: 0;
+  padding-top: 1px;
+  letter-spacing: 0.02em;
+}
+
+.loContent {
+  font-size: 0.82rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.methods {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.methodBtn {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 4px 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  transition: all 0.12s;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  min-width: 40px;
+  justify-content: center;
+}
+
+.methodBtn:hover {
+  border-color: #4b5563;
+  color: var(--text);
+}
+
+.methodChecked {
+  font-weight: 700;
+}
+
+.check {
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .methods {
+    flex-wrap: wrap;
+  }
+}
