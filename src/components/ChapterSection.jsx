@@ -1,4 +1,23 @@
-import { useMemo, useCallback, useEffect } from 'react';
+import { useMemo, useCallback, useEffect, useState } from 'react';
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      return true;
+    } catch { return false; }
+  }
+}
 import { getLOKey, getEmptyMethodState, STUDY_METHODS } from '../data/frmData';
 import LORow from './LORow';
 import s from './ChapterSection.module.css';
@@ -57,6 +76,16 @@ export default function ChapterSection({
     : visibleLOs;
 
   const cleanChapterName = chapter.name.replace(/^Ch\.\s*\d+\s*[—-]\s*/, '');
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyChapter = useCallback(async (e) => {
+    e.stopPropagation();
+    const ok = await copyText(cleanChapterName);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1400);
+    }
+  }, [cleanChapterName]);
 
   const statusColor = stats.done === chapter.los.length
     ? '#34d399'
@@ -66,40 +95,60 @@ export default function ChapterSection({
 
   return (
     <div className={s.section}>
-      <button
-        className={s.header}
-        onClick={() => onToggleChapter(chapter.id)}
-        aria-expanded={expanded}
-      >
-        <div className={s.indicator} style={{ background: subjectColor, opacity: stats.pct / 100 * 0.8 + 0.1 }} />
+      <div className={s.header}>
+        <button
+          className={s.expandBtn}
+          onClick={() => onToggleChapter(chapter.id)}
+          aria-expanded={expanded}
+        >
+          <div className={s.indicator} style={{ background: subjectColor, opacity: stats.pct / 100 * 0.8 + 0.1 }} />
 
-        <div className={s.left}>
-          <span className={s.cid} style={{ color: subjectColor }}>{chapter.id}</span>
-          <div className={s.titles}>
-            <span className={s.cname}>{chapter.name}</span>
-            <span className={s.source}>{chapter.source}</span>
-          </div>
-        </div>
-
-        <div className={s.right}>
-          <div className={s.miniBar}>
-            <div className={s.miniTrack}>
-              <div className={s.miniFill} style={{ width: `${stats.pct}%`, background: subjectColor }} />
+          <div className={s.left}>
+            <span className={s.cid} style={{ color: subjectColor }}>{chapter.id}</span>
+            <div className={s.titles}>
+              <span className={s.cname}>{chapter.name}</span>
+              <span className={s.source}>{chapter.source}</span>
             </div>
           </div>
-          <span className={s.cPct} style={{ color: statusColor }}>{stats.pct}%</span>
-          <span className={s.loCount} style={{ color: statusColor }}>
-            {stats.done}/{chapter.los.length}
-          </span>
-          <svg
-            className={`${s.chevron} ${expanded ? s.open : ''}`}
-            width="13" height="13" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </div>
-      </button>
+
+          <div className={s.right}>
+            <div className={s.miniBar}>
+              <div className={s.miniTrack}>
+                <div className={s.miniFill} style={{ width: `${stats.pct}%`, background: subjectColor }} />
+              </div>
+            </div>
+            <span className={s.cPct} style={{ color: statusColor }}>{stats.pct}%</span>
+            <span className={s.loCount} style={{ color: statusColor }}>
+              {stats.done}/{chapter.los.length}
+            </span>
+            <svg
+              className={`${s.chevron} ${expanded ? s.open : ''}`}
+              width="13" height="13" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+        </button>
+
+        <button
+          className={`${s.chapterCopyBtn} ${copied ? s.copied : ''}`}
+          onClick={handleCopyChapter}
+          title={copied ? 'Copied!' : 'Copy chapter name'}
+          aria-label="Copy chapter name"
+        >
+          {copied ? (
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          ) : (
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+          )}
+        </button>
+      </div>
 
       {expanded && (
         <div className={s.body}>

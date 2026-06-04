@@ -8,15 +8,50 @@
 .header {
   width: 100%;
   display: flex;
+  align-items: stretch;
+  position: relative;
+}
+
+.expandBtn {
+  flex: 1;
+  display: flex;
   align-items: center;
   gap: 0;
   text-align: left;
   padding: 0;
   background: transparent;
-  position: relative;
+  min-width: 0;
 }
 
-.header:hover { background: rgba(255,255,255,0.02); }
+.expandBtn:hover { background: rgba(255,255,255,0.02); }
+
+/* ── Chapter copy button ── */
+.chapterCopyBtn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.5;
+  transition: all 0.12s;
+}
+
+.header:hover .chapterCopyBtn { opacity: 1; }
+
+.chapterCopyBtn:hover {
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+}
+
+.chapterCopyBtn.copied {
+  opacity: 1;
+  color: #34d399;
+  background: color-mix(in srgb, #34d399 10%, transparent);
+}
 
 .indicator {
   width: 2px;
