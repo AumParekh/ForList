@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, Fragment } from 'react';
 import {
   SUBJECTS, STUDY_METHODS, getLOKey, getEmptyMethodState,
   computeDetailedStats, getFocusChapters, getNearlyDoneChapters,
@@ -174,8 +174,8 @@ export default function Dashboard({ progress, onNavigate }) {
                   <div key={m.id} className={s.heatColHeader} style={{ color: m.color }}>{m.short}</div>
                 ))}
                 {SUBJECTS.map(subject => (
-                  <>
-                    <div key={subject.id + '-label'} className={s.heatRowLabel} style={{ color: subject.color }}>{subject.id}</div>
+                  <Fragment key={subject.id}>
+                    <div className={s.heatRowLabel} style={{ color: subject.color }}>{subject.id}</div>
                     {STUDY_METHODS.map(m => (
                       <HeatCell
                         key={m.id}
@@ -184,7 +184,7 @@ export default function Dashboard({ progress, onNavigate }) {
                         color={m.color}
                       />
                     ))}
-                  </>
+                  </Fragment>
                 ))}
               </div>
             </div>
