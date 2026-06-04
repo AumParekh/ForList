@@ -1,0 +1,427 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  animation: fadeIn 0.2s ease;
+}
+
+/* ── Hero ── */
+.hero {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  background: linear-gradient(135deg, #0f1328 0%, #131729 50%, #0e1422 100%);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(129,140,248,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.heroRing { flex-shrink: 0; }
+
+.heroRingPct {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1;
+}
+.heroRingLabel {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.heroText { flex: 1; min-width: 0; }
+
+.heroTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.heroSub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.heroStats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+/* ── Stat Card ── */
+.statCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.statValue {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.statLabel {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+
+.statSub {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+/* ── Section ── */
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.sectionTitle {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+
+.sectionSub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+/* ── Method bars ── */
+.methodBars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.methodBar { display: flex; align-items: center; gap: 10px; }
+
+.methodBarLabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 148px;
+  flex-shrink: 0;
+}
+
+.methodName { font-size: 0.78rem; font-weight: 600; }
+.methodPctNum { font-size: 0.75rem; font-weight: 700; }
+
+.barTrack {
+  flex: 1;
+  height: 7px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  opacity: 0.85;
+}
+
+.methodCount {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  width: 80px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ── Two col layout ── */
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  align-items: start;
+}
+
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── Subject Grid ── */
+.subjectGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.subjectCard {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.subjectCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 60%, color-mix(in srgb, var(--c) 8%, transparent));
+  pointer-events: none;
+}
+
+.subjectCard:hover {
+  border-color: color-mix(in srgb, var(--c) 50%, var(--border));
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+}
+
+.subjectCardTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ringPct {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.subjectCardInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.subjectId {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.subjectShort {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.subjectMeta {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.subjectCardMethods {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.methodRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.methodShort {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  width: 26px;
+  flex-shrink: 0;
+}
+
+.methodMiniTrack {
+  flex: 1;
+  height: 3px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.methodMiniFill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.5s ease;
+  opacity: 0.8;
+}
+
+.methodMiniPct {
+  font-size: 0.65rem;
+  font-weight: 700;
+  width: 28px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.subjectDone {
+  font-size: 0.7rem;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Heatmap ── */
+.heatmap { overflow-x: auto; }
+
+.heatGrid {
+  display: grid;
+  gap: 4px;
+  min-width: 280px;
+}
+
+.heatCorner { }
+
+.heatColHeader {
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 0;
+}
+
+.heatRowLabel {
+  display: flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.heatCell {
+  border-radius: var(--radius-xs);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  min-height: 36px;
+}
+
+.heatFill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.heatNum {
+  position: relative;
+  z-index: 1;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ── Focus areas ── */
+.focusList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.focusItem {
+  position: relative;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+
+.focusItem:hover {
+  border-color: var(--border2);
+}
+
+.focusBar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.focusContent {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.focusId {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 1px;
+}
+
+.focusName {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.focusPct {
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .twoCol { grid-template-columns: 1fr; }
+  .rightCol { }
+}
+
+@media (max-width: 640px) {
+  .hero { flex-direction: column; padding: 20px; }
+  .heroRing { align-self: flex-start; }
+  .subjectGrid { grid-template-columns: 1fr; }
+  .heroStats { gap: 16px; }
+  .methodBarLabel { width: 110px; }
+}

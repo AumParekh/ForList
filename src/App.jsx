@@ -1,163 +1,188 @@
-import { useState, useCallback, useMemo } from 'react';
-import { SUBJECTS, STUDY_METHODS, getLOKey, getEmptyMethodState, computeStats } from './data/frmData';
-import SubjectCard from './components/SubjectCard';
-import styles from './App.module.css';
+import { useState, useCallback, useMemo, useRef } from 'react';
+import { SUBJECTS, STUDY_METHODS, getLOKey, getEmptyMethodState, computeDetailedStats } from './data/frmData';
+import Dashboard from './components/Dashboard';
+import Tracker from './components/Tracker';
+import s from './App.module.css';
 
 const STORAGE_KEY = 'frm-tracker-v1';
 
-function loadProgress() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
 }
-
-function saveProgress(progress) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-}
+function save(p) { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }
 
 export default function App() {
-  const [progress, setProgress] = useState(loadProgress);
+  const [progress, setProgress] = useState(load);
+  const [view, setView] = useState('dashboard');
   const [expandedSubjects, setExpandedSubjects] = useState({});
   const [expandedChapters, setExpandedChapters] = useState({});
-  const [filter, setFilter] = useState('all');
   const [showReset, setShowReset] = useState(false);
+  const [jumpTo, setJumpTo] = useState(null);
 
   const toggle = useCallback((chapterId, loIndex, methodId) => {
     setProgress(prev => {
       const key = getLOKey(chapterId, loIndex);
-      const current = prev[key] || getEmptyMethodState();
-      const next = { ...prev, [key]: { ...current, [methodId]: !current[methodId] } };
-      saveProgress(next);
+      const cur = prev[key] || getEmptyMethodState();
+      const next = { ...prev, [key]: { ...cur, [methodId]: !cur[methodId] } };
+      save(next);
       return next;
     });
   }, []);
 
-  const toggleSubject = useCallback((id) => {
-    setExpandedSubjects(prev => ({ ...prev, [id]: !prev[id] }));
+  const toggleSubject = useCallback((id, forceOpen) => {
+    setExpandedSubjects(prev => ({ ...prev, [id]: forceOpen !== undefined ? forceOpen : !prev[id] }));
   }, []);
 
-  const toggleChapter = useCallback((id) => {
-    setExpandedChapters(prev => ({ ...prev, [id]: !prev[id] }));
+  const toggleChapter = useCallback((id, forceOpen) => {
+    setExpandedChapters(prev => ({ ...prev, [id]: forceOpen !== undefined ? forceOpen : !prev[id] }));
+  }, []);
+
+  const handleNavigate = useCallback((subjectId, chapterId) => {
+    setExpandedSubjects(prev => ({ ...prev, [subjectId]: true }));
+    if (chapterId) setExpandedChapters(prev => ({ ...prev, [chapterId]: true }));
+    setJumpTo({ subjectId, chapterId, ts: Date.now() });
+    setView('tracker');
   }, []);
 
   const handleReset = () => {
     setProgress({});
-    saveProgress({});
+    save({});
     setShowReset(false);
   };
 
-  const stats = useMemo(() => computeStats(SUBJECTS, progress), [progress]);
-  const overallPct = stats.totalChecks > 0
-    ? Math.round((stats.checkedCount / stats.totalChecks) * 100)
-    : 0;
-
-  const losDoneFully = useMemo(() => {
-    let count = 0;
-    for (const subject of SUBJECTS) {
-      for (const chapter of subject.chapters) {
-        for (let i = 0; i < chapter.los.length; i++) {
-          const key = getLOKey(chapter.id, i);
-          const state = progress[key] || getEmptyMethodState();
-          if (Object.values(state).every(Boolean)) count++;
-        }
-      }
-    }
-    return count;
-  }, [progress]);
+  const stats = useMemo(() => computeDetailedStats(SUBJECTS, progress), [progress]);
 
   return (
-    <div className={styles.app}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <div className={styles.headerTitle}>
-            <h1>FRM Part 2 — 2026</h1>
-            <p className={styles.subtitle}>Exam Preparation Tracker</p>
-          </div>
-
-          <div className={styles.statsRow}>
-            <div className={styles.statBox}>
-              <span className={styles.statNum}>{stats.totalLOs}</span>
-              <span className={styles.statLabel}>Total LOs</span>
+    <div className={s.app}>
+      {/* ── Top nav ── */}
+      <header className={s.header}>
+        <div className={s.headerInner}>
+          <div className={s.brand}>
+            <div className={s.brandIcon}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
             </div>
-            <div className={styles.statBox}>
-              <span className={styles.statNum} style={{ color: '#10b981' }}>{losDoneFully}</span>
-              <span className={styles.statLabel}>Fully Done</span>
-            </div>
-            <div className={styles.statBox}>
-              <span className={styles.statNum} style={{ color: '#f59e0b' }}>{overallPct}%</span>
-              <span className={styles.statLabel}>Overall Progress</span>
+            <div>
+              <div className={s.brandName}>FRM Part 2</div>
+              <div className={s.brandSub}>2026 Exam Tracker</div>
             </div>
           </div>
 
-          <div className={styles.headerProgress}>
-            <div className={styles.progressTrack}>
+          <nav className={s.tabs}>
+            <button
+              className={`${s.tab} ${view === 'dashboard' ? s.tabActive : ''}`}
+              onClick={() => setView('dashboard')}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+              Dashboard
+            </button>
+            <button
+              className={`${s.tab} ${view === 'tracker' ? s.tabActive : ''}`}
+              onClick={() => setView('tracker')}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
+                <line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/>
+                <line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+              </svg>
+              Tracker
+            </button>
+          </nav>
+
+          <div className={s.headerRight}>
+            <div className={s.quickStats}>
+              {SUBJECTS.map(sub => {
+                const d = stats.bySubject[sub.id];
+                const p = d.total > 0 ? Math.round((d.checked / d.total) * 100) : 0;
+                return (
+                  <button
+                    key={sub.id}
+                    className={s.quickStat}
+                    onClick={() => handleNavigate(sub.id)}
+                    title={`${sub.name}: ${p}%`}
+                  >
+                    <div className={s.quickBar}>
+                      <div className={s.quickFill} style={{ height: `${p}%`, background: sub.color }} />
+                    </div>
+                    <span className={s.quickLabel} style={{ color: sub.color }}>{sub.id}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className={s.overallChip}>
+              <span className={s.overallPct}>{stats.overallPct}%</span>
+              <span className={s.overallLabel}>overall</span>
+            </div>
+
+            <button className={s.resetTrigger} onClick={() => setShowReset(true)} title="Reset all progress">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* Overall progress strip */}
+        <div className={s.progressStrip}>
+          {SUBJECTS.map(sub => {
+            const d = stats.bySubject[sub.id];
+            const p = d.total > 0 ? (d.checked / d.total) : 0;
+            return (
               <div
-                className={styles.progressFill}
-                style={{ width: `${overallPct}%`, background: 'linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899)' }}
+                key={sub.id}
+                className={s.stripSegment}
+                style={{ flex: sub.weight, background: sub.color, opacity: 0.15 + p * 0.75 }}
+                title={`${sub.id}: ${Math.round(p * 100)}%`}
               />
-            </div>
-          </div>
-
-          <div className={styles.methodLegend}>
-            {STUDY_METHODS.map(m => (
-              <span key={m.id} className={styles.legendBadge} style={{ background: m.color + '22', color: m.color, border: `1px solid ${m.color}44` }}>
-                {m.short}
-              </span>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </header>
 
-      <main className={styles.main}>
-        <div className={styles.toolbar}>
-          <div className={styles.filters}>
-            {['all', 'in-progress', 'complete', 'untouched'].map(f => (
-              <button
-                key={f}
-                className={`${styles.filterBtn} ${filter === f ? styles.filterActive : ''}`}
-                onClick={() => setFilter(f)}
-              >
-                {f === 'all' ? 'All' : f === 'in-progress' ? 'In Progress' : f === 'complete' ? 'Complete' : 'Untouched'}
-              </button>
-            ))}
-          </div>
-          <button className={styles.resetBtn} onClick={() => setShowReset(true)}>
-            Reset All
-          </button>
-        </div>
+      <main className={s.main}>
+        {view === 'dashboard' ? (
+          <Dashboard
+            key="dashboard"
+            progress={progress}
+            onNavigate={handleNavigate}
+          />
+        ) : (
+          <Tracker
+            key="tracker"
+            progress={progress}
+            expandedSubjects={expandedSubjects}
+            expandedChapters={expandedChapters}
+            onToggle={toggle}
+            onToggleSubject={toggleSubject}
+            onToggleChapter={toggleChapter}
+            jumpTo={jumpTo}
+          />
+        )}
+      </main>
 
-        {showReset && (
-          <div className={styles.resetOverlay} onClick={() => setShowReset(false)}>
-            <div className={styles.resetDialog} onClick={e => e.stopPropagation()}>
-              <h3>Reset all progress?</h3>
-              <p>This will clear all checkboxes. This cannot be undone.</p>
-              <div className={styles.resetActions}>
-                <button className={styles.cancelBtn} onClick={() => setShowReset(false)}>Cancel</button>
-                <button className={styles.confirmBtn} onClick={handleReset}>Reset</button>
-              </div>
+      {showReset && (
+        <div className={s.overlay} onClick={() => setShowReset(false)}>
+          <div className={s.dialog} onClick={e => e.stopPropagation()}>
+            <div className={s.dialogIcon}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <h3 className={s.dialogTitle}>Reset all progress?</h3>
+            <p className={s.dialogBody}>All checked boxes will be cleared. This cannot be undone.</p>
+            <div className={s.dialogActions}>
+              <button className={s.cancelBtn} onClick={() => setShowReset(false)}>Cancel</button>
+              <button className={s.dangerBtn} onClick={handleReset}>Reset everything</button>
             </div>
           </div>
-        )}
-
-        <div className={styles.subjects}>
-          {SUBJECTS.map(subject => (
-            <SubjectCard
-              key={subject.id}
-              subject={subject}
-              progress={progress}
-              filter={filter}
-              expanded={!!expandedSubjects[subject.id]}
-              expandedChapters={expandedChapters}
-              onToggleSubject={toggleSubject}
-              onToggleChapter={toggleChapter}
-              onToggle={toggle}
-            />
-          ))}
         </div>
-      </main>
+      )}
     </div>
   );
 }

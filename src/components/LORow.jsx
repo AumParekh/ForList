@@ -1,55 +1,65 @@
 import { memo } from 'react';
 import { getLOKey, getEmptyMethodState, STUDY_METHODS } from '../data/frmData';
-import styles from './LORow.module.css';
+import s from './LORow.module.css';
 
-const LORow = memo(function LORow({ lo, loIndex, chapterId, subjectColor, progress, onToggle }) {
+function highlight(text, query) {
+  if (!query) return text;
+  const idx = text.toLowerCase().indexOf(query.toLowerCase());
+  if (idx === -1) return text;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className={s.mark}>{text.slice(idx, idx + query.length)}</mark>
+      {text.slice(idx + query.length)}
+    </>
+  );
+}
+
+const LORow = memo(function LORow({ lo, loIndex, chapterId, subjectColor, progress, onToggle, highlight: q }) {
   const key = getLOKey(chapterId, loIndex);
   const state = progress[key] || getEmptyMethodState();
   const checkedCount = Object.values(state).filter(Boolean).length;
-  const total = STUDY_METHODS.length;
-  const allDone = checkedCount === total;
+  const allDone = checkedCount === STUDY_METHODS.length;
   const anyDone = checkedCount > 0;
 
   return (
-    <div
-      className={`${styles.row} ${allDone ? styles.rowDone : anyDone ? styles.rowPartial : ''}`}
-    >
-      <div className={styles.loText}>
+    <div className={`${s.row} ${allDone ? s.done : anyDone ? s.partial : ''}`}>
+      <div className={s.loText}>
         <span
-          className={styles.loNum}
-          style={{ color: allDone ? '#10b981' : anyDone ? subjectColor : '#4b5563' }}
+          className={s.num}
+          style={{ color: allDone ? '#34d399' : anyDone ? subjectColor : 'var(--text-dim)' }}
         >
           {loIndex + 1}
         </span>
-        <span className={styles.loContent}>{lo}</span>
+        <span className={s.text}>
+          {q ? highlight(lo, q) : lo}
+        </span>
       </div>
 
-      <div className={styles.methods}>
-        {STUDY_METHODS.map(method => {
-          const checked = state[method.id];
+      <div className={s.methods}>
+        {STUDY_METHODS.map(m => {
+          const on = state[m.id];
           return (
             <button
-              key={method.id}
-              className={`${styles.methodBtn} ${checked ? styles.methodChecked : ''}`}
-              style={checked ? {
-                background: method.color + '22',
-                color: method.color,
-                borderColor: method.color + '70',
-              } : {}}
-              onClick={() => onToggle(chapterId, loIndex, method.id)}
-              title={method.label}
-              aria-label={`${checked ? 'Unmark' : 'Mark'} ${method.label}`}
+              key={m.id}
+              className={`${s.btn} ${on ? s.on : ''}`}
+              style={on ? { '--mc': m.color } : {}}
+              onClick={() => onToggle(chapterId, loIndex, m.id)}
+              title={on ? `${m.label} ✓` : m.label}
+              aria-label={`${on ? 'Unmark' : 'Mark'} ${m.label}`}
             >
-              {checked && (
-                <svg width="9" height="9" viewBox="0 0 12 12" fill="none" className={styles.check}>
-                  <polyline points="2 6 5 9 10 3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+              {on && (
+                <svg className={s.check} width="8" height="8" viewBox="0 0 10 10" fill="none">
+                  <polyline points="1.5 5 4 7.5 8.5 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               )}
-              {method.short}
+              <span>{m.short}</span>
             </button>
           );
         })}
       </div>
+
+      {allDone && <div className={s.doneStripe} style={{ background: '#34d399' }} />}
     </div>
   );
 });

@@ -1425,3 +1425,93 @@ export function computeStats(subjects, progress) {
 
   return { totalLOs, totalChecks, checkedCount };
 }
+
+export function computeDetailedStats(subjects, progress) {
+  const bySubject = {};
+  const byMethod = {};
+  let totalLOs = 0, totalChecked = 0, totalChecks = 0, losDone = 0, losTouched = 0;
+
+  STUDY_METHODS.forEach(m => { byMethod[m.id] = { done: 0, total: 0 }; });
+
+  for (const subject of subjects) {
+    bySubject[subject.id] = { los: 0, losDone: 0, losTouched: 0, checked: 0, total: 0, byMethod: {} };
+    STUDY_METHODS.forEach(m => { bySubject[subject.id].byMethod[m.id] = { done: 0, total: 0 }; });
+
+    for (const chapter of subject.chapters) {
+      for (let i = 0; i < chapter.los.length; i++) {
+        const key = getLOKey(chapter.id, i);
+        const state = progress[key] || getEmptyMethodState();
+        const entries = Object.entries(state);
+        const doneCount = entries.filter(([, v]) => v).length;
+        const isFullyDone = doneCount === entries.length;
+        const isTouched = doneCount > 0;
+
+        totalLOs++;
+        bySubject[subject.id].los++;
+        if (isFullyDone) { losDone++; bySubject[subject.id].losDone++; }
+        if (isTouched) { losTouched++; bySubject[subject.id].losTouched++; }
+
+        for (const [methodId, done] of entries) {
+          totalChecks++;
+          bySubject[subject.id].total++;
+          byMethod[methodId].total++;
+          bySubject[subject.id].byMethod[methodId].total++;
+          if (done) {
+            totalChecked++;
+            bySubject[subject.id].checked++;
+            byMethod[methodId].done++;
+            bySubject[subject.id].byMethod[methodId].done++;
+          }
+        }
+      }
+    }
+  }
+
+  const overallPct = totalChecks > 0 ? Math.round((totalChecked / totalChecks) * 100) : 0;
+  return { totalLOs, totalChecked, totalChecks, losDone, losTouched, overallPct, bySubject, byMethod };
+}
+
+export function getFocusChapters(subjects, progress, count = 5) {
+  const chapters = [];
+  for (const subject of subjects) {
+    for (const chapter of subject.chapters) {
+      let checked = 0, total = 0;
+      for (let i = 0; i < chapter.los.length; i++) {
+        const key = getLOKey(chapter.id, i);
+        const state = progress[key] || getEmptyMethodState();
+        const vals = Object.values(state);
+        checked += vals.filter(Boolean).length;
+        total += vals.length;
+      }
+      const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+      chapters.push({ chapter, subject, pct, checked, total });
+    }
+  }
+  // Return untouched or in-progress chapters (not fully done)
+  return chapters
+    .filter(c => c.pct < 100)
+    .sort((a, b) => a.pct - b.pct)
+    .slice(0, count);
+}
+
+export function getNearlyDoneChapters(subjects, progress, count = 4) {
+  const chapters = [];
+  for (const subject of subjects) {
+    for (const chapter of subject.chapters) {
+      let checked = 0, total = 0;
+      for (let i = 0; i < chapter.los.length; i++) {
+        const key = getLOKey(chapter.id, i);
+        const state = progress[key] || getEmptyMethodState();
+        const vals = Object.values(state);
+        checked += vals.filter(Boolean).length;
+        total += vals.length;
+      }
+      const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+      chapters.push({ chapter, subject, pct, checked, total });
+    }
+  }
+  return chapters
+    .filter(c => c.pct > 0 && c.pct < 100)
+    .sort((a, b) => b.pct - a.pct)
+    .slice(0, count);
+}
